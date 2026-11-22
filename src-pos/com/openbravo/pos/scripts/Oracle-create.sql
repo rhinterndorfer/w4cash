@@ -108,9 +108,9 @@ INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('33', 'ticket.close', 0
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('34', 'Reports.Address', 0, $FILE{/com/openbravo/pos/templates/reports.address.txt});
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('35', 'Script.DiscountPercentLine', 0, $FILE{/com/openbravo/pos/templates/Script.DiscountPercentLine.txt});
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('36', 'Window.Logout', 0, $FILE{/com/openbravo/pos/templates/Window.Logout.txt});
-INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('37', 'Printer.TicketPreview.80mm', 0, $FILE{/com/openbravo/pos/templates/Printer.TicketPreview.80mm.xml});
-INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('38', 'Printer.TicketPreview.57mm', 0, $FILE{/com/openbravo/pos/templates/Printer.TicketPreview.57mm.xml});
-INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('39', 'Printer.TicketPreview.A4', 0, $FILE{/com/openbravo/pos/templates/Printer.TicketPreview.A4.xml});
+INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('37', 'Printer.TicketPreview.80mm', 0, $FILE{/com/openbravo/pos/templates/Printer.Ticket.80mm.xml});
+INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('38', 'Printer.TicketPreview.57mm', 0, $FILE{/com/openbravo/pos/templates/Printer.Ticket.57mm.xml});
+INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('39', 'Printer.TicketPreview.A4', 0, $FILE{/com/openbravo/pos/templates/Printer.Ticket.A4.xml});
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('40', 'Printer.Ticket.80mm', 0, $FILE{/com/openbravo/pos/templates/Printer.Ticket.80mm.xml});
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('41', 'Printer.Ticket.57mm', 0, $FILE{/com/openbravo/pos/templates/Printer.Ticket.57mm.xml});
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('42', 'Printer.Ticket.A4', 0, $FILE{/com/openbravo/pos/templates/Printer.Ticket.A4.xml});
@@ -127,6 +127,8 @@ INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('52', 'System.AccountOw
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('53', 'System.AccountBIC', 0, utl_raw.cast_to_raw(''));
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('54', 'System.AccountIBAN', 0, utl_raw.cast_to_raw(''));
 INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('55', 'System.Info', 0, utl_raw.cast_to_raw('Powered by w4cash.at'));
+INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('60', 'Printer.CloseCash.Free', 0, $FILE{/com/openbravo/pos/templates/Printer.CloseCash.Free.xml});
+INSERT INTO RESOURCES(ID, NAME, RESTYPE, CONTENT) VALUES('61', 'Printer.PartialCash.Free', 0, $FILE{/com/openbravo/pos/templates/Printer.PartialCash.Free.xml});
 
 
 CREATE TABLE TAXCUSTCATEGORIES (

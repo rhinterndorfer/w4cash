@@ -230,7 +230,14 @@ public abstract class Datas {
     	
     	public Object getValue(DataRead dr, int i) throws BasicException {
     		try {
-    			String json = new String(dr.getBytes(i), StandardCharsets.UTF_8);
+    			byte[] data = dr.getBytes(i);
+    			
+    			if(data == null) {
+    				return null;
+    			}
+    			
+    			
+    			String json = new String(data, StandardCharsets.UTF_8);
     			Gson gson = new GsonBuilder()
     					.registerTypeAdapter(
     			                PaymentInfo.class,

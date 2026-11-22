@@ -335,12 +335,12 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 						setPlaceCurrent(pl);
 						
 						if(info.getState() == null) {
-							newTicket();
+							newTicket(true);
 						}
 						
 						if("print".equals(info.getState())) {
 							generateOrder();
-							newTicket();
+							newTicket(true);
 						}
 						
 						if("close".equals(info.getState())) {
@@ -693,6 +693,10 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 	}
 
 	public void newTicket() throws BasicException {
+		newTicket(false);
+	}
+	
+	public void newTicket(Boolean isAutomation) throws BasicException {
 
 		// guardamos el ticket
 		if (m_PlaceCurrent != null) {
@@ -710,13 +714,18 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 				} else {
 					dlReceipts.deleteSharedTicket(m_PlaceCurrent.getId());
 				}
-				m_jbtnRefreshActionPerformed(null);
+				if(!isAutomation) {
+					m_jbtnRefreshActionPerformed(null);	
+				}
+				
 			} catch (BasicException e) {
 				throw e;
 			}
 		}
 
-		printState();
+		if(!isAutomation) {
+			printState();
+		}
 		m_panelticket.setActiveTicket(null, null);
 	}
 

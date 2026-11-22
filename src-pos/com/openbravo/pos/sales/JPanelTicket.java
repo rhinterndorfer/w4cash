@@ -1299,7 +1299,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
 		try {
 			if (this.m_restaurant != null)
 				this.m_restaurant.generateOrder();
-		} catch (BasicException e) {
+		} catch (Exception e) {
 			Log.Exception(e);
 		}
 
@@ -1308,7 +1308,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
 		try {
 			if (this.m_restaurant != null)
 				this.m_restaurant.newTicket();
-		} catch (BasicException e) {
+		} catch (Exception e) {
 			Log.Exception(e);
 		}
 
