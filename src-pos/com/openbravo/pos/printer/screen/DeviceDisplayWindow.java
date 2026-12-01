@@ -62,6 +62,7 @@ public class DeviceDisplayWindow extends javax.swing.JFrame implements DeviceDis
 	private int backgroundImageSeconds;
 	private HashSet<String> usedBackgroundImages;
 	private AppView app;
+	private int displayWindowIndex = 1;
 	
 	/** Creates new form DeviceDisplayWindow */
 	public DeviceDisplayWindow(AppView app) {
@@ -79,7 +80,6 @@ public class DeviceDisplayWindow extends javax.swing.JFrame implements DeviceDis
 			// do nothing
 		}
 		
-		int displayWindowIndex = 1;
 		try {
 			displayWindowIndex = Integer.parseInt(app.getProperties().getProperty("Display.Window.Index"));
 		} catch(Exception e){
@@ -113,6 +113,20 @@ public class DeviceDisplayWindow extends javax.swing.JFrame implements DeviceDis
 		setExtendedState(JFrame.MAXIMIZED_BOTH); 
 		setUndecorated(true);
 		setVisible(true);
+	}
+	
+	private void Move2Display() {
+		GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
+		GraphicsDevice[] gs = ge.getScreenDevices();
+		if (gs.length > 1) {
+			GraphicsConfiguration configuration = gs[displayWindowIndex].getDefaultConfiguration();
+			Rectangle rectNew = configuration.getBounds();
+			Rectangle rectOld = this.getBounds();
+			this.setBounds(rectNew);
+		
+			double zoom = 3.0 * (rectNew.getWidth() / rectOld.getWidth());
+			m_display = new DeviceDisplayPanel(zoom);
+		}
 	}
 	
 	private void LoadNextBackgroundImage() {
@@ -191,6 +205,7 @@ public class DeviceDisplayWindow extends javax.swing.JFrame implements DeviceDis
 	}
 
 	public void clearVisor() {
+		Move2Display();
 		m_display.clearVisor();
 	}
 
@@ -230,6 +245,7 @@ public class DeviceDisplayWindow extends javax.swing.JFrame implements DeviceDis
 	private class TimerAction implements ActionListener {
 		public void actionPerformed(ActionEvent evt) {
 			try {
+				Move2Display();
 				LoadNextBackgroundImage();
 			} catch (Exception ex) {
 				// do nothing
