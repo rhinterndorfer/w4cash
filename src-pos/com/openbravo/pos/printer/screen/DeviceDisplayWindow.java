@@ -122,10 +122,9 @@ public class DeviceDisplayWindow extends javax.swing.JFrame implements DeviceDis
 			GraphicsConfiguration configuration = gs[displayWindowIndex].getDefaultConfiguration();
 			Rectangle rectNew = configuration.getBounds();
 			Rectangle rectOld = this.getBounds();
-			this.setBounds(rectNew);
-		
-			double zoom = 3.0 * (rectNew.getWidth() / rectOld.getWidth());
-			m_display = new DeviceDisplayPanel(zoom);
+			if(rectNew.x != rectOld.x || rectNew.y != rectOld.y) {
+				this.setBounds(rectNew);	
+			}
 		}
 	}
 	
