@@ -83,8 +83,12 @@ public class JTicketsBagServer extends JTicketsBag {
 					String sharedTicketId = info.getId();
 					TicketInfo ticketinfo = dlReceipts.getSharedTicket(sharedTicketId);
 					
+					String placeName = ticketinfo.GetInfoString() != null 
+							? ticketinfo.GetInfoString()
+							: info.getName();
+					
 					if("print".equals(info.getState())) {
-						m_panelticket.setActiveTicket(ticketinfo, info.getName());
+						m_panelticket.setActiveTicket(ticketinfo, placeName);
 						m_panelticket.DoSaveTicketEvent();	
 					}
 				}

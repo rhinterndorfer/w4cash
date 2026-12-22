@@ -84,6 +84,14 @@ public class TicketInfo implements SerializableRead, Externalizable {
     {
     	m_info = info;
     }
+    
+    public String GetInfoString()
+    {
+    	if(m_info != null && m_info.getClass().equals(String.class)) {
+    		return (String)m_info;
+    	}
+    	return null;
+    }
 
     /** Creates new TicketModel */
     public TicketInfo() {

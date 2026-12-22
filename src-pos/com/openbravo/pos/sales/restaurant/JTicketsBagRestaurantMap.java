@@ -325,12 +325,16 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 						String sharedTicketId = info.getId();
 						TicketInfo ticketinfo = dlReceipts.getSharedTicket(sharedTicketId);
 						
-						m_panelticket.setActiveTicket(ticketinfo, info.getName(), true, true);
+						String placeName = ticketinfo.GetInfoString() != null 
+								? ticketinfo.GetInfoString()
+								: info.getName();
+						
+						m_panelticket.setActiveTicket(ticketinfo, placeName, true, true);
 						
 						Place pl = new Place();
 						pl.setSId(sharedTicketId);
-						pl.setTempName(info.getName());
-						pl.setSName(info.getName());
+						pl.setTempName(placeName);
+						pl.setSName(placeName);
 						
 						setPlaceCurrent(pl);
 						
