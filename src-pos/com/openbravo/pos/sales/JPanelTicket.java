@@ -68,7 +68,6 @@ import com.openbravo.pos.ticket.ProductInfoExt;
 import com.openbravo.pos.ticket.TaxInfo;
 import com.openbravo.pos.ticket.TicketInfo;
 import com.openbravo.pos.ticket.TicketLineInfo;
-import com.openbravo.pos.transfer.SalesTransferModule;
 import com.openbravo.pos.util.JRPrinterAWT300;
 import com.openbravo.pos.util.Log;
 import com.openbravo.pos.util.OnScreenKeyboardUtil;
@@ -85,6 +84,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.print.PrintService;
 import net.sf.jasperreports.engine.JasperCompileManager;
@@ -768,19 +769,95 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
 		m_iNumberStatusInput = NUMBERZERO;
 		m_iNumberStatusPor = NUMBERZERO;
 	}
+	
+	private static String getGroup(Matcher m, String name) {
+	    try {
+	        return m.group(name);
+	    } catch (Exception ex) 
+	    {
+	    	ex = ex;
+	    }
+	    return null;
+	}
 
 	private void incProductByCode(String sCode) {
-		// precondicion: sCode != null
 
 		try {
-			ProductInfoExt oProduct = dlSales.getProductInfoByCode(sCode);
+			String productCode = sCode;
+			Double amount = null;
+			Double priceSell = null;
+			Double priceNet = null;
+			
+			int patternIndex = 1;
+			Boolean isMatch = false;
+			String codeRegexPattern = PropertyUtil.getProperty(m_App, "Ticket.Buttons", "code-regex-pattern-"+patternIndex, null);
+			while(codeRegexPattern != null && !isMatch) {
+				/*
+				 * Examples:
+				 * code-regex-pattern-1
+				 * "^28(?<product>\\d{5})(?<priceInt>\\d{3})(?<priceDec>\\d{2})\\d$"
+				 * XML encoded: ^28(?&lt;product&gt;\d{5})(?&lt;priceInt&gt;\d{3})(?&lt;priceDec&gt;\d{2})\d$
+				 * code-regex-pattern-2
+				 * "^29(?<product>\\d{5})(?<amountInt>\\d{3})(?<amountDec>\\d{2})\\d$"
+				 * XML encoded: ^29(?&lt;product&gt;\d{5})(?&lt;amountInt&gt;\d{3})(?&lt;amountDec&gt;\d{2})\d$
+				 */
+				Pattern pattern = Pattern.compile(codeRegexPattern);
+				Matcher matcher = pattern.matcher(sCode);
+				if (matcher.matches()) {
+					isMatch = true;
+					productCode = matcher.group("product");
+		            // trim leading 0
+		            productCode = productCode.replaceFirst("^0+(?!$)", "");
+		            
+		            String amountIntStr = getGroup(matcher, "amountInt");
+		            String amountDecStr = getGroup(matcher, "amountDec");
+		            if(amountIntStr != null) {
+		            	amount = new Double(amountIntStr);
+		            	if(amountDecStr != null) {
+		            		amount = amount + new Double("0."+amountDecStr);
+		            	}
+		            }
+		            
+		            String priceIntStr = getGroup(matcher, "priceInt");
+		            String priceDecStr = getGroup(matcher, "priceDec");
+		            if(priceIntStr != null) {
+		            	priceSell = new Double(priceIntStr);
+		            	if(priceDecStr != null) {
+		            		priceSell = priceSell + new Double("0."+priceDecStr);
+		            	}
+		            }
+				}
+				
+				patternIndex++;
+				codeRegexPattern = PropertyUtil.getProperty(m_App, "Ticket.Buttons", "code-regex-pattern-"+patternIndex, null);
+			}
+			
+			ProductInfoExt oProduct = dlSales.getProductInfoByCode(productCode);
+			
 			if (oProduct == null) {
 				Toolkit.getDefaultToolkit().beep();
 				new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noproduct")).show(m_App, this);
 				stateToZero();
 			} else {
 				// Se anade directamente una unidad con el precio y todo
-				incProduct(oProduct);
+
+				if(priceSell != null) {
+					TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getDate(), m_oTicket.getCustomer());
+					priceNet = priceSell / (1.0 + tax.getRate());
+				}
+				
+				if(priceNet != null && amount != null) {
+					incProduct(amount, priceNet, oProduct);
+				}
+				else if(priceNet != null) {
+					incProduct(getPorValue(), priceNet, oProduct);
+				}
+				else if(amount != null) {
+					incProduct(amount, oProduct);
+				}
+				else {
+					incProduct(oProduct);
+				}
 			}
 		} catch (BasicException eData) {
 			stateToZero();
@@ -864,6 +941,10 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
 		}
 	}
 
+	private void incProduct(double dPor, double price, ProductInfoExt prod) {
+		addTicketLine(prod, dPor, price, "", prod.getHeight(), prod.getWidth(), prod.getLength());
+	}
+	
 	private void incProduct(double dPor, ProductInfoExt prod) {
 		double price = 0.0;
 		String count = "";
